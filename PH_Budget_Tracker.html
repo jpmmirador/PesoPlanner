@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PH Budget Tracker 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f7f7f5;color:#37352f;min-height:100vh;font-size:14px}
+:root{--border:#e0ddd8;--surface:#fff;--muted:#9b9a97;--accent:#2eaadc;--green:#0f7b6c;--green-bg:#edf9f7;--blue-bg:#e8f4fd;--yellow-bg:#fbf3db;--red-bg:#fdecea;--purple-bg:#f3f0ff;--teal:#0f7b6c}
+
+/* NAV */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:15px;font-weight:600;padding:12px 0;margin-right:16px;color:#37352f}
+.tab{padding:10px 14px;border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;font-family:inherit;transition:all .15s}
+.tab:hover{color:#37352f;background:#f7f7f5}
+.tab.active{color:#37352f;border-bottom-color:#37352f;font-weight:500}
+
+/* CONTENT */
+.content{max-width:900px;margin:0 auto;padding:24px 16px}
+.section{display:none}.section.active{display:block}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:6px;margin-bottom:16px;overflow:hidden}
+.card-header{padding:12px 16px;background:#fafaf9;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{font-size:13px;font-weight:600;color:#37352f}
+.card-body{padding:16px}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
+/* STAT CARDS */
+.stat{background:#fafaf9;border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.stat label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.stat .val{font-size:20px;font-weight:600;color:#37352f}
+.stat .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* INPUTS */
+input,select{font-family:inherit;font-size:13px;border:1px solid var(--border);border-radius:4px;padding:6px 10px;background:#fff;color:#37352f;width:100%;outline:none;transition:border .15s}
+input:focus,select:focus{border-color:#37352f}
+input[type=number]{text-align:right}
+label.field-label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:4px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-family:inherit;color:#37352f;transition:all .15s}
+.btn:hover{background:#f7f7f5}
+.btn-primary{background:#37352f;color:#fff;border-color:#37352f}
+.btn-primary:hover{background:#2f2d27}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-danger{color:#d44c47;border-color:#d44c47}
+.btn-danger:hover{background:#fdecea}
+
+/* TABLES */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f0efe9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf9}
+td input,td select{border:none;background:transparent;padding:2px 4px;font-size:13px;width:100%;min-width:60px}
+td input:focus,td select:focus{background:#f0efe9;border-radius:3px}
+.td-right{text-align:right}
+.td-center{text-align:center}
+
+/* PAYCHECK ROW COLORS */
+.row-needs td{background:#edf9f7!important}.row-needs:hover td{background:#d8f5f0!important}
+.row-buffer td{background:#fbf3db!important}.row-buffer:hover td{background:#f5e9c5!important}
+.row-invest td{background:#e8f4fd!important}.row-invest:hover td{background:#d0e9f9!important}
+.row-wants td{background:#fdecea!important}.row-wants:hover td{background:#f9d6d3!important}
+.row-savings td{background:#e3f9f4!important;font-weight:500}
+.row-total td{background:#37352f!important;color:#fff!important;font-weight:600}
+.row-total td input{color:#fff;background:transparent}
+
+/* PILLS */
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500}
+.pill-green{background:#d4f0ea;color:#0f7b6c}
+.pill-red{background:#fde8e8;color:#d44c47}
+.pill-yellow{background:#fbf3db;color:#946800}
+.pill-blue{background:#e8f4fd;color:#0969a2}
+.pill-gray{background:#f0efe9;color:var(--muted)}
+
+/* PROGRESS */
+.progress-bar{height:8px;background:#f0efe9;border-radius:99px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;background:#0f7b6c;border-radius:99px;transition:width .4s}
+
+/* MONTH SELECTOR */
+.month-nav{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.month-nav select{width:auto;font-weight:500}
+.month-nav span{color:var(--muted);font-size:13px}
+
+/* NOTICES */
+.notice{padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:12px;border-left:3px solid}
+.notice-blue{background:#e8f4fd;border-color:#2eaadc;color:#0969a2}
+.notice-green{background:#edf9f7;border-color:#0f7b6c;color:#0f7b6c}
+.notice-yellow{background:#fbf3db;border-color:#d9ae42;color:#946800}
+
+/* SECTION TITLE */
+.section-title{font-size:22px;font-weight:700;margin-bottom:4px;color:#37352f}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.row-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+
+/* RULE CHECK */
+.rule-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f0efe9}
+.rule-item:last-child{border:none}
+.rule-check{width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px}
+.check-yes{background:#d4f0ea;color:#0f7b6c}
+.check-no{background:#f0efe9;color:var(--muted)}
+.check-warn{background:#fbf3db;color:#946800}
+
+/* DEBT STRATEGY */
+.strategy-card{border:1px solid var(--border);border-radius:6px;padding:12px;cursor:pointer;transition:all .15s}
+.strategy-card.selected{border-color:#37352f;background:#fafaf9}
+.strategy-card h3{font-size:13px;font-weight:600;margin-bottom:4px}
+.strategy-card p{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* RESPONSIVE */
+.hide-sm{}.show-sm{display:none}
+@media(max-width:600px){.hide-sm{display:none}.show-sm{display:block}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>💰 PH Budget Tracker</h1>
+  <button class="tab active" onclick="showTab('setup')">Setup</button>
+  <button class="tab" onclick="showTab('monthly')">Monthly</button>
+  <button class="tab" onclick="showTab('efund')">Emergency Fund</button>
+  <button class="tab" onclick="showTab('invest')">Investments</button>
+  <button class="tab" onclick="showTab('extra')">Extra Income</button>
+  <button class="tab" onclick="showTab('debt')">Debt</button>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════ SETUP ════════════════════════════ -->
+<div id="tab-setup" class="section active">
+  <div class="section-title">Setup</div>
+  <div class="section-sub">Fill this in once — all other sheets auto-calculate from here.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-header"><h2>Income</h2></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <label class="field-label">Monthly Income (₱)</label>
+          <input type="number" id="s-income" value="24000" oninput="saveSetup();renderAll()">
+        </div>
+        <div>
+          <label class="field-label">Per Paycheck (₱) — auto</label>
+          <input type="number" id="s-perpc" readonly style="background:#fafaf9;color:var(--muted)">
+        </div>
+        <div>
+          <label class="field-label">Emergency Fund Target (₱)</label>
+          <input type="number" id="s-eftarget" value="81000" oninput="saveSetup();renderAll()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Budget Split</h2><span id="pct-check" class="pill pill-green">100%</span></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <label class="field-label">🏠 Needs %</label>
+          <input type="number" id="s-needs" value="50" min="0" max="100" oninput="saveSetup();renderAll()">
+        </div>
+        <div>
+          <label class="field-label">📦 Buffer %</label>
+          <input type="number" id="s-buffer" value="20" min="0" max="100" oninput="saveSetup();renderAll()">
+        </div>
+        <div>
+          <label class="field-label">📈 Invest %</label>
+          <input type="number" id="s-invest" value="20" min="0" max="100" oninput="saveSetup();renderAll()">
+        </div>
+        <div>
+          <label class="field-label">🎉 Wants %</label>
+          <input type="number" id="s-wants" value="10" min="0" max="100" oninput="saveSetup();renderAll()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Your Budget Breakdown</h2></div>
+    <div class="card-body">
+      <div class="grid4" id="breakdown-grid"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Budget Rules</h2></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Transfer Invest + savings within 24 hrs of payday — pay yourself first</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>End of each paycheck cycle: move leftover Needs &amp; unused Buffer → Emergency Fund</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Any expense ₱1,000+ → set aside extra 10% into Emergency Fund</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Bonus / extra income → 50% Emergency Fund · 30% Invest · 20% Free Spend</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>No new debt while paying off existing ones</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Review actual vs budget every end of month</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>When income increases → keep expenses same, raise Invest %</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MONTHLY ══════════════════════════ -->
+<div id="tab-monthly" class="section">
+  <div class="section-title">Monthly Tracker</div>
+  <div class="section-sub">Log expenses below — paycheck rows auto-update.</div>
+
+  <div class="month-nav">
+    <select id="month-sel" onchange="renderMonthly()">
+      <option value="0">January</option><option value="1">February</option>
+      <option value="2">March</option><option value="3">April</option>
+      <option value="4">May</option><option value="5">June</option>
+      <option value="6">July</option><option value="7">August</option>
+      <option value="8">September</option><option value="9">October</option>
+      <option value="10">November</option><option value="11">December</option>
+    </select>
+    <span>2026</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid4" id="monthly-stats" style="margin-bottom:16px"></div>
+
+  <!-- PC1 -->
+  <div class="card">
+    <div class="card-header"><h2>📅 1st Paycheck — 15th</h2><span class="pill pill-gray" id="pc1-status"></span></div>
+    <div class="card-body" style="padding:0">
+      <table id="pc1-table"></table>
+    </div>
+  </div>
+
+  <!-- PC2 -->
+  <div class="card">
+    <div class="card-header"><h2>📅 2nd Paycheck — 30th</h2><span class="pill pill-gray" id="pc2-status"></span></div>
+    <div class="card-body" style="padding:0">
+      <table id="pc2-table"></table>
+    </div>
+  </div>
+
+  <!-- Expense Log -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📝 Expense Log</h2>
+      <button class="btn btn-sm btn-primary" onclick="addExpense()">+ Add Expense</button>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:110px">Date</th>
+            <th>Description</th>
+            <th style="width:120px">Category</th>
+            <th style="width:110px">Amount (₱)</th>
+            <th style="width:150px">Paycheck</th>
+            <th style="width:100px">Big (₱1k+)?</th>
+            <th style="width:90px">10% E-Fund</th>
+            <th style="width:40px"></th>
+          </tr></thead>
+          <tbody id="expense-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="padding:10px 16px;background:#fafaf9;border-top:1px solid var(--border);display:flex;gap:16px;font-size:12px;color:var(--muted)">
+      <span>Total Spent: <strong id="exp-total" style="color:#37352f">₱0</strong></span>
+      <span>10% E-Fund to add: <strong id="exp-efund" style="color:#0f7b6c">₱0</strong></span>
+    </div>
+  </div>
+
+  <!-- Savings Rule Check -->
+  <div class="card">
+    <div class="card-header"><h2>💡 Savings Rule Check</h2></div>
+    <div class="card-body" id="rule-check-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ EMERGENCY FUND ══════════════════ -->
+<div id="tab-efund" class="section">
+  <div class="section-title">Emergency Fund</div>
+  <div class="section-sub">Track your progress toward your ₱81,000 safety net.</div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="stat">
+      <label>Target</label>
+      <div class="val" id="ef-target-disp">₱81,000</div>
+    </div>
+    <div class="stat">
+      <label>Total Saved</label>
+      <div class="val" id="ef-total-disp">₱0</div>
+      <div class="sub" id="ef-pct-disp">0% of goal</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><h2>Progress</h2></div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
+        <span>₱0</span><span id="ef-prog-label">0%</span><span id="ef-target-label">₱81,000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="ef-progress" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Monthly Savings Log</h2></div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <thead><tr>
+          <th>Month</th>
+          <th>Planned (₱)</th>
+          <th>Actual Saved (₱)</th>
+          <th>Cumulative (₱)</th>
+          <th>% to Goal</th>
+          <th>Notes</th>
+        </tr></thead>
+        <tbody id="ef-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ INVESTMENTS ══════════════════════ -->
+<div id="tab-invest" class="section">
+  <div class="section-title">Investment Tracker</div>
+  <div class="section-sub">Track your PSEI and Crypto investments monthly.</div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><h2>Suggested Split</h2></div>
+    <div class="card-body">
+      <div class="grid2">
+        <div class="stat" style="border-left:3px solid #2eaadc">
+          <label>📊 PSEI Index Fund — 60%</label>
+          <div class="val" id="psei-monthly">₱0/mo</div>
+          <div class="sub">COL Financial / BPI Trade</div>
+        </div>
+        <div class="stat" style="border-left:3px solid #946800">
+          <label>₿ Crypto — 40%</label>
+          <div class="val" id="crypto-monthly">₱0/mo</div>
+          <div class="sub">Binance / PDAX / GCash GInvest</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="stat"><label>Total Planned (Year)</label><div class="val" id="inv-planned-yr">₱0</div></div>
+    <div class="stat"><label>Total Invested (Year)</label><div class="val" id="inv-actual-yr">₱0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Monthly Log</h2></div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Month</th>
+            <th>PSEI Planned</th>
+            <th>PSEI Actual (₱)</th>
+            <th>Crypto Planned</th>
+            <th>Crypto Actual (₱)</th>
+            <th>Total Invested</th>
+            <th>Cumulative</th>
+          </tr></thead>
+          <tbody id="invest-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ EXTRA INCOME ════════════════════ -->
+<div id="tab-extra" class="section">
+  <div class="section-title">Extra Income</div>
+  <div class="section-sub">Bonus, 13th month, SL/VL conversions, freelance, and more.</div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><h2>🧮 Windfall Calculator</h2></div>
+    <div class="card-body">
+      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px">
+        <div style="flex:1;min-width:160px">
+          <label class="field-label">Extra Income Received (₱)</label>
+          <input type="number" id="wf-amount" value="0" oninput="calcWindfall()" placeholder="Enter amount">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="stat" style="background:#edf9f7;border-color:#b2dfd8">
+          <label>🚨 Emergency Fund — 50%</label>
+          <div class="val" id="wf-ef" style="color:#0f7b6c">₱0</div>
+        </div>
+        <div class="stat" style="background:#e8f4fd;border-color:#b2d4f0">
+          <label>📈 Invest — 30%</label>
+          <div class="val" id="wf-inv" style="color:#0969a2">₱0</div>
+        </div>
+        <div class="stat" style="background:#fbf3db;border-color:#e8d38e">
+          <label>🎉 Free Spend — 20%</label>
+          <div class="val" id="wf-free" style="color:#946800">₱0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Extra Income Log</h2>
+      <button class="btn btn-sm btn-primary" onclick="addExtraIncome()">+ Add</button>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:110px">Date</th>
+            <th style="width:160px">Source / Type</th>
+            <th>Amount (₱)</th>
+            <th>→ E-Fund 50%</th>
+            <th>→ Invest 30%</th>
+            <th>→ Free 20%</th>
+            <th style="width:120px">Month</th>
+            <th style="width:40px"></th>
+          </tr></thead>
+          <tbody id="extra-body"></tbody>
+          <tfoot id="extra-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ DEBT ════════════════════════════ -->
+<div id="tab-debt" class="section">
+  <div class="section-title">Debt Tracker</div>
+  <div class="section-sub">Stay on top of what you owe. Pick a strategy and stick to it.</div>
+
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="strategy-card" id="strat-avalanche" onclick="setStrategy('avalanche')">
+      <h3>🔥 Avalanche</h3>
+      <p>Extra money → highest interest first. Saves the most overall.</p>
+    </div>
+    <div class="strategy-card" id="strat-snowball" onclick="setStrategy('snowball')">
+      <h3>⛄ Snowball</h3>
+      <p>Extra money → smallest balance first. Best for motivation.</p>
+    </div>
+    <div class="strategy-card" id="strat-hybrid" onclick="setStrategy('hybrid')">
+      <h3>⚖️ Hybrid</h3>
+      <p>Clear one small debt, then switch to Avalanche.</p>
+    </div>
+  </div>
+
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="stat"><label>Total Debt</label><div class="val" id="debt-total">₱0</div></div>
+    <div class="stat"><label>Total Min Payments/mo</label><div class="val" id="debt-min">₱0</div></div>
+    <div class="stat"><label>Avg Interest Rate</label><div class="val" id="debt-rate">0%</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h2>Debt Overview</h2>
+      <button class="btn btn-sm btn-primary" onclick="addDebt()">+ Add Debt</button>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Debt Name</th>
+            <th style="width:130px">Type</th>
+            <th>Balance (₱)</th>
+            <th>Rate %</th>
+            <th>Min Pay (₱)</th>
+            <th>Extra Pay (₱)</th>
+            <th>Total/mo</th>
+            <th>Est. Months</th>
+            <th style="width:80px">Priority</th>
+            <th style="width:40px"></th>
+          </tr></thead>
+          <tbody id="debt-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Monthly Payment Log</h2></div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Month</th>
+            <th id="dpl-h1">Debt 1</th>
+            <th id="dpl-h2">Debt 2</th>
+            <th id="dpl-h3">Debt 3</th>
+            <th id="dpl-h4">Debt 4</th>
+            <th id="dpl-h5">Debt 5</th>
+            <th>Total Paid</th>
+            <th>Remaining Bal</th>
+          </tr></thead>
+          <tbody id="dpl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Debt Rules</h2></div>
+    <div class="card-body">
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Always pay minimums first — never miss a payment</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Leftover Needs / Buffer → put toward highest-interest debt</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Extra income (bonus, SL) → pay debt before spending</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Avoid new debt while paying off existing ones</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Once a debt clears → roll that payment to the next debt</div></div>
+      <div class="rule-item"><div class="rule-check check-yes">✓</div><div>Emergency Fund still takes priority over aggressive debt payoff</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+// ═══════════════════════════════════ STATE ═══════════════════════════════
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CATS = ['🏠 Needs','📦 Buffer','📈 Invest','🎉 Wants'];
+const CAT_CLASSES = ['row-needs','row-buffer','row-invest','row-wants'];
+const INCOME_TYPES = ['13th Month Pay','Bonus','SL Conversion','VL Conversion','Freelance','Referral','Other'];
+const DEBT_TYPES = ['Credit Card','Personal Loan','SSS Loan','Pag-IBIG Loan','Car Loan','Home Loan','Other'];
+
+let state = {
+  setup:{income:24000,efTarget:81000,needs:50,buffer:20,invest:20,wants:10},
+  months:{}, // key: "0"-"11" → {pc1Savings,pc2Savings,expenses:[],efSavings,efNotes,investPSEI,investCrypto,debtPayments:{d0:..},debtBalance}
+  extraIncome:[], // [{date,source,amount,month}]
+  debts:[], // [{name,type,balance,rate,min,extra,priority}]
+  debtStrategy:'avalanche'
+};
+
+function mkey(mi){ return String(mi); }
+function getMonth(mi){
+  if(!state.months[mkey(mi)]) state.months[mkey(mi)] = {
+    pc1Savings:0,pc2Savings:0,expenses:[],
+    efSavings:0,efNotes:'',
+    investPSEI:0,investCrypto:0,
+    debtPayments:{},debtBalance:0
+  };
+  return state.months[mkey(mi)];
+}
+function save(){ try{ localStorage.setItem('ph_budget',JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const d = localStorage.getItem('ph_budget');
+    if(d) state = JSON.parse(d);
+    // ensure setup fields exist
+    if(!state.setup) state.setup={income:24000,efTarget:81000,needs:50,buffer:20,invest:20,wants:10};
+    if(!state.months) state.months={};
+    if(!state.extraIncome) state.extraIncome=[];
+    if(!state.debts) state.debts=[];
+    if(!state.debtStrategy) state.debtStrategy='avalanche';
+  }catch(e){}
+}
+
+function fmt(n){ return '₱'+Math.round(n||0).toLocaleString(); }
+function pct(n,t){ return t?Math.round((n/t)*100)+'%':'0%'; }
+
+// ═══════════════════════════════════ SETUP ══════════════════════════════
+function saveSetup(){
+  state.setup.income  = parseFloat(document.getElementById('s-income').value)||0;
+  state.setup.efTarget= parseFloat(document.getElementById('s-eftarget').value)||0;
+  state.setup.needs   = parseFloat(document.getElementById('s-needs').value)||0;
+  state.setup.buffer  = parseFloat(document.getElementById('s-buffer').value)||0;
+  state.setup.invest  = parseFloat(document.getElementById('s-invest').value)||0;
+  state.setup.wants   = parseFloat(document.getElementById('s-wants').value)||0;
+  save();
+}
+
+function loadSetup(){
+  document.getElementById('s-income').value   = state.setup.income;
+  document.getElementById('s-eftarget').value  = state.setup.efTarget;
+  document.getElementById('s-needs').value    = state.setup.needs;
+  document.getElementById('s-buffer').value   = state.setup.buffer;
+  document.getElementById('s-invest').value   = state.setup.invest;
+  document.getElementById('s-wants').value    = state.setup.wants;
+}
+
+function renderSetup(){
+  const s = state.setup;
+  const perPc = s.income / 2;
+  document.getElementById('s-perpc').value = perPc;
+
+  const total = s.needs + s.buffer + s.invest + s.wants;
+  const el = document.getElementById('pct-check');
+  el.textContent = total + '%';
+  el.className = 'pill ' + (total===100?'pill-green':'pill-red');
+
+  const cats = [
+    {name:'🏠 Needs',pct:s.needs,bg:'#edf9f7'},
+    {name:'📦 Buffer',pct:s.buffer,bg:'#fbf3db'},
+    {name:'📈 Invest',pct:s.invest,bg:'#e8f4fd'},
+    {name:'🎉 Wants',pct:s.wants,bg:'#fdecea'},
+  ];
+  document.getElementById('breakdown-grid').innerHTML = cats.map(c=>`
+    <div class="stat" style="background:${c.bg}">
+      <label>${c.name}</label>
+      <div class="val">${fmt(perPc*(c.pct/100))}</div>
+      <div class="sub">${c.pct}% · ${fmt(s.income*(c.pct/100))}/mo · ${fmt(s.income*(c.pct/100)*12)}/yr</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════ MONTHLY ═════════════════════════════
+function getCurMonth(){ return parseInt(document.getElementById('month-sel').value)||0; }
+
+function getActual(mi, cat, pcLabel){
+  const exps = getMonth(mi).expenses || [];
+  return exps.filter(e=>e.category===cat && e.paycheck===pcLabel)
+             .reduce((s,e)=>s+(parseFloat(e.amount)||0),0);
+}
+
+function renderPcTable(tableId, mi, pcLabel, savingsRow, totalRow, pcSavingsKey){
+  const s = state.setup;
+  const perPc = s.income/2;
+  const md = getMonth(mi);
+
+  const rows = [
+    {cat:'🏠 Needs',  pct:s.needs,  cls:'row-needs'},
+    {cat:'📦 Buffer', pct:s.buffer, cls:'row-buffer'},
+    {cat:'📈 Invest', pct:s.invest, cls:'row-invest'},
+    {cat:'🎉 Wants',  pct:s.wants,  cls:'row-wants'},
+  ];
+
+  let budgetTotal=0, actualTotal=0, diffTotal=0;
+
+  const dataRows = rows.map(r=>{
+    const budget = perPc*(r.pct/100);
+    const actual = getActual(mi, r.cat, pcLabel);
+    const diff   = budget - actual;
+    budgetTotal += budget; actualTotal += actual; diffTotal += diff;
+    const status = actual===0?'':diff<0?'<span class="pill pill-red">Over</span>':'<span class="pill pill-green">OK</span>';
+    return `<tr class="${r.cls}">
+      <td>${r.cat}</td>
+      <td class="td-right">${fmt(budget)}</td>
+      <td class="td-right" style="color:#0969a2;font-weight:500">${actual?fmt(actual):'—'}</td>
+      <td class="td-right" style="color:${diff<0?'#d44c47':diff>0?'#0f7b6c':'#37352f'}">${actual?fmt(diff):'—'}</td>
+      <td style="width:80px">${status}</td>
+    </tr>`;
+  }).join('');
+
+  const savingsVal = md[pcSavingsKey]||0;
+  const savRow = `<tr class="row-savings">
+    <td colspan="4">💰 Savings → Emergency Fund
+      <input type="number" value="${savingsVal}" placeholder="Enter amount transferred"
+        style="width:160px;margin-left:8px;padding:3px 8px;border:1px solid #b2dfd8;border-radius:4px;background:#fff;font-size:12px"
+        onchange="setMonthlySavings(${mi},'${pcSavingsKey}',this.value)">
+    </td>
+    <td></td>
+  </tr>`;
+
+  const totRow = `<tr class="row-total">
+    <td>TOTAL</td>
+    <td class="td-right">${fmt(budgetTotal)}</td>
+    <td class="td-right">${fmt(actualTotal)}</td>
+    <td class="td-right">${fmt(diffTotal)}</td>
+    <td></td>
+  </tr>`;
+
+  document.getElementById(tableId).innerHTML = `
+    <thead><tr>
+      <th>Category</th><th>Budget</th>
+      <th>Actual Spent<br><small style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px">← auto from log</small></th>
+      <th>Remaining</th><th>Status</th>
+    </tr></thead>
+    <tbody>${dataRows}${savRow}${totRow}</tbody>`;
+}
+
+function setMonthlySavings(mi, key, val){
+  const md = getMonth(mi);
+  md[key] = parseFloat(val)||0;
+  save();
+  renderMonthly();
+}
+
+function renderMonthly(){
+  const mi = getCurMonth();
+  renderPcTable('pc1-table', mi, '1st Paycheck (15th)', 'pc1Savings', 'tot1', 'pc1Savings');
+  renderPcTable('pc2-table', mi, '2nd Paycheck (30th)', 'pc2Savings', 'tot2', 'pc2Savings');
+  renderExpenseLog(mi);
+  renderMonthlyStats(mi);
+  renderRuleCheck(mi);
+}
+
+function renderMonthlyStats(mi){
+  const s = state.setup;
+  const md = getMonth(mi);
+  const perPc = s.income/2;
+  const exps = md.expenses||[];
+  const totalSpent = exps.reduce((a,e)=>a+(parseFloat(e.amount)||0),0);
+  const totalSaved = (md.pc1Savings||0)+(md.pc2Savings||0);
+  const bigExpEF = exps.filter(e=>e.bigExpense==='Yes').reduce((a,e)=>a+(parseFloat(e.amount)||0)*0.1,0);
+
+  document.getElementById('monthly-stats').innerHTML = `
+    <div class="stat"><label>Monthly Budget</label><div class="val">${fmt(s.income)}</div><div class="sub">₱${perPc.toLocaleString()} per paycheck</div></div>
+    <div class="stat"><label>Total Spent</label><div class="val" style="color:${totalSpent>s.income?'#d44c47':'#37352f'}">${fmt(totalSpent)}</div><div class="sub">${pct(totalSpent,s.income)} of income</div></div>
+    <div class="stat"><label>Saved to E-Fund</label><div class="val" style="color:#0f7b6c">${fmt(totalSaved)}</div><div class="sub">From paycheck rows</div></div>
+    <div class="stat"><label>Big Exp 10% Rule</label><div class="val" style="color:#946800">${fmt(bigExpEF)}</div><div class="sub">Extra to add to E-Fund</div></div>
+  `;
+}
+
+function renderRuleCheck(mi){
+  const s = state.setup;
+  const md = getMonth(mi);
+  const perPc = s.income/2;
+  const exps = md.expenses||[];
+
+  const needsLeft1 = perPc*(s.needs/100) - getActual(mi,'🏠 Needs','1st Paycheck (15th)');
+  const bufLeft1   = perPc*(s.buffer/100) - getActual(mi,'📦 Buffer','1st Paycheck (15th)');
+  const needsLeft2 = perPc*(s.needs/100) - getActual(mi,'🏠 Needs','2nd Paycheck (30th)');
+  const bufLeft2   = perPc*(s.buffer/100) - getActual(mi,'📦 Buffer','2nd Paycheck (30th)');
+  const bigEF = exps.filter(e=>e.bigExpense==='Yes').reduce((a,e)=>a+(parseFloat(e.amount)||0)*0.1,0);
+
+  const ruleItem = (ok, warn, text) => `
+    <div class="rule-item">
+      <div class="rule-check ${ok?'check-yes':warn?'check-warn':'check-no'}">${ok?'✓':warn?'!':'—'}</div>
+      <div>${text}</div>
+    </div>`;
+
+  document.getElementById('rule-check-body').innerHTML =
+    ruleItem(needsLeft1>0,false,`Paycheck 1 Needs leftover: <strong>${fmt(needsLeft1)}</strong> → transfer to Emergency Fund`) +
+    ruleItem(bufLeft1>0,false,`Paycheck 1 Buffer leftover: <strong>${fmt(bufLeft1)}</strong> → transfer to Emergency Fund`) +
+    ruleItem(needsLeft2>0,false,`Paycheck 2 Needs leftover: <strong>${fmt(needsLeft2)}</strong> → transfer to Emergency Fund`) +
+    ruleItem(bufLeft2>0,false,`Paycheck 2 Buffer leftover: <strong>${fmt(bufLeft2)}</strong> → transfer to Emergency Fund`) +
+    ruleItem(bigEF>0,false,`Big Expense 10% rule: <strong>${fmt(bigEF)}</strong> extra to add to Emergency Fund`);
+}
+
+// ── Expense Log ──────────────────────────────────────────────────────────
+function addExpense(){
+  const mi = getCurMonth();
+  const md = getMonth(mi);
+  const today = new Date().toISOString().split('T')[0];
+  md.expenses = md.expenses||[];
+  md.expenses.push({date:today,description:'',category:'🏠 Needs',amount:0,paycheck:'1st Paycheck (15th)',bigExpense:'No'});
+  save();
+  renderMonthly();
+}
+
+function updateExpense(mi, idx, field, val){
+  const md = getMonth(mi);
+  md.expenses[idx][field] = field==='amount'?(parseFloat(val)||0):val;
+  save();
+  renderMonthly();
+}
+
+function deleteExpense(mi, idx){
+  const md = getMonth(mi);
+  md.expenses.splice(idx,1);
+  save();
+  renderMonthly();
+}
+
+function renderExpenseLog(mi){
+  const md = getMonth(mi);
+  const exps = md.expenses||[];
+  const tbody = document.getElementById('expense-body');
+
+  if(exps.length===0){
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No expenses yet. Click "+ Add Expense" to start logging.</td></tr>`;
+  } else {
+    tbody.innerHTML = exps.map((e,i)=>{
+      const bigAmt = e.bigExpense==='Yes'?(parseFloat(e.amount)||0)*0.1:0;
+      const catColor = {'🏠 Needs':'#edf9f7','📦 Buffer':'#fbf3db','📈 Invest':'#e8f4fd','🎉 Wants':'#fdecea'}[e.category]||'#fff';
+      return `<tr style="background:${catColor}">
+        <td><input type="date" value="${e.date||''}" onchange="updateExpense(${mi},${i},'date',this.value)"></td>
+        <td><input type="text" value="${e.description||''}" placeholder="Description..." onchange="updateExpense(${mi},${i},'description',this.value)"></td>
+        <td>
+          <select onchange="updateExpense(${mi},${i},'category',this.value)">
+            ${CATS.map(c=>`<option ${c===e.category?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </td>
+        <td><input type="number" value="${e.amount||0}" style="text-align:right" onchange="updateExpense(${mi},${i},'amount',this.value)"></td>
+        <td>
+          <select onchange="updateExpense(${mi},${i},'paycheck',this.value)">
+            <option ${e.paycheck==='1st Paycheck (15th)'?'selected':''}>1st Paycheck (15th)</option>
+            <option ${e.paycheck==='2nd Paycheck (30th)'?'selected':''}>2nd Paycheck (30th)</option>
+          </select>
+        </td>
+        <td class="td-center">
+          <select onchange="updateExpense(${mi},${i},'bigExpense',this.value)">
+            <option ${e.bigExpense==='No'?'selected':''}>No</option>
+            <option ${e.bigExpense==='Yes'?'selected':''}>Yes</option>
+          </select>
+        </td>
+        <td class="td-right" style="color:#0f7b6c;font-weight:500">${bigAmt?fmt(bigAmt):'—'}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteExpense(${mi},${i})" style="padding:3px 8px">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const totalAmt = exps.reduce((a,e)=>a+(parseFloat(e.amount)||0),0);
+  const totalEF  = exps.filter(e=>e.bigExpense==='Yes').reduce((a,e)=>a+(parseFloat(e.amount)||0)*0.1,0);
+  document.getElementById('exp-total').textContent = fmt(totalAmt);
+  document.getElementById('exp-efund').textContent = fmt(totalEF);
+}
+
+// ═══════════════════════════════════ EMERGENCY FUND ══════════════════════
+function renderEFund(){
+  const s = state.setup;
+  let cumulative = 0;
+  const planned = (s.income*(s.needs/100))/6; // ~monthly planned based on needs
+
+  const rows = MONTHS.map((mo,i)=>{
+    const md = getMonth(i);
+    const actual = parseFloat(md.efSavings)||0;
+    cumulative += actual;
+    const prog = s.efTarget?Math.min(100,Math.round((cumulative/s.efTarget)*100)):0;
+    return `<tr>
+      <td>${mo}</td>
+      <td class="td-right" style="color:var(--muted)">${fmt(s.income*(s.needs/100))}</td>
+      <td class="td-right">
+        <input type="number" value="${actual||''}" placeholder="0"
+          style="width:100px;text-align:right" 
+          onchange="setEFSavings(${i},this.value)">
+      </td>
+      <td class="td-right" style="font-weight:500;color:#0f7b6c">${fmt(cumulative)}</td>
+      <td class="td-right">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:6px;background:#f0efe9;border-radius:99px;overflow:hidden;min-width:60px">
+            <div style="height:100%;width:${prog}%;background:#0f7b6c;border-radius:99px"></div>
+          </div>
+          <span style="font-size:12px;color:var(--muted);min-width:32px">${prog}%</span>
+        </div>
+      </td>
+      <td><input type="text" value="${md.efNotes||''}" placeholder="Notes..."
+        onchange="setEFNotes(${i},this.value)" style="min-width:120px"></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('ef-body').innerHTML = rows;
+
+  const prog = s.efTarget?Math.min(100,Math.round((cumulative/s.efTarget)*100)):0;
+  document.getElementById('ef-target-disp').textContent = fmt(s.efTarget);
+  document.getElementById('ef-total-disp').textContent = fmt(cumulative);
+  document.getElementById('ef-pct-disp').textContent = prog+'% of goal';
+  document.getElementById('ef-progress').style.width = prog+'%';
+  document.getElementById('ef-prog-label').textContent = prog+'%';
+  document.getElementById('ef-target-label').textContent = fmt(s.efTarget);
+}
+
+function setEFSavings(mi, val){
+  getMonth(mi).efSavings = parseFloat(val)||0;
+  save(); renderEFund();
+}
+function setEFNotes(mi, val){
+  getMonth(mi).efNotes = val;
+  save();
+}
+
+// ═══════════════════════════════════ INVESTMENTS ══════════════════════════
+function renderInvest(){
+  const s = state.setup;
+  const monthlyInvest = s.income*(s.invest/100);
+  const pseiMo = monthlyInvest*0.6;
+  const cryptoMo = monthlyInvest*0.4;
+
+  document.getElementById('psei-monthly').textContent = fmt(pseiMo)+'/mo';
+  document.getElementById('crypto-monthly').textContent = fmt(cryptoMo)+'/mo';
+
+  let cumulative=0, totalPlanned=0, totalActual=0;
+
+  const rows = MONTHS.map((mo,i)=>{
+    const md = getMonth(i);
+    const pseiAct = parseFloat(md.investPSEI)||0;
+    const cryptoAct = parseFloat(md.investCrypto)||0;
+    const total = pseiAct+cryptoAct;
+    cumulative += total;
+    totalPlanned += monthlyInvest;
+    totalActual += total;
+    return `<tr>
+      <td>${mo}</td>
+      <td class="td-right" style="color:var(--muted)">${fmt(pseiMo)}</td>
+      <td class="td-right">
+        <input type="number" value="${pseiAct||''}" placeholder="0" style="width:90px;text-align:right"
+          onchange="setInvest(${i},'investPSEI',this.value)">
+      </td>
+      <td class="td-right" style="color:var(--muted)">${fmt(cryptoMo)}</td>
+      <td class="td-right">
+        <input type="number" value="${cryptoAct||''}" placeholder="0" style="width:90px;text-align:right"
+          onchange="setInvest(${i},'investCrypto',this.value)">
+      </td>
+      <td class="td-right" style="font-weight:500;color:#0969a2">${total?fmt(total):'—'}</td>
+      <td class="td-right" style="font-weight:500;color:#0f7b6c">${cumulative?fmt(cumulative):'—'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('invest-body').innerHTML = rows +
+    `<tr class="row-total">
+      <td>Year Total</td>
+      <td class="td-right">${fmt(totalPlanned*0.6)}</td><td></td>
+      <td class="td-right">${fmt(totalPlanned*0.4)}</td><td></td>
+      <td class="td-right">${fmt(totalActual)}</td>
+      <td class="td-right">${fmt(cumulative)}</td>
+    </tr>`;
+
+  document.getElementById('inv-planned-yr').textContent = fmt(totalPlanned);
+  document.getElementById('inv-actual-yr').textContent = fmt(totalActual);
+}
+
+function setInvest(mi, key, val){
+  getMonth(mi)[key] = parseFloat(val)||0;
+  save(); renderInvest();
+}
+
+// ═══════════════════════════════════ EXTRA INCOME ═════════════════════════
+function calcWindfall(){
+  const amt = parseFloat(document.getElementById('wf-amount').value)||0;
+  document.getElementById('wf-ef').textContent = fmt(amt*0.5);
+  document.getElementById('wf-inv').textContent = fmt(amt*0.3);
+  document.getElementById('wf-free').textContent = fmt(amt*0.2);
+}
+
+function addExtraIncome(){
+  const today = new Date().toISOString().split('T')[0];
+  state.extraIncome.push({date:today,source:'Bonus',amount:0,month:'January'});
+  save(); renderExtra();
+}
+
+function updateExtra(idx, field, val){
+  state.extraIncome[idx][field] = field==='amount'?(parseFloat(val)||0):val;
+  save(); renderExtra();
+}
+
+function deleteExtra(idx){
+  state.extraIncome.splice(idx,1);
+  save(); renderExtra();
+}
+
+function renderExtra(){
+  const rows = state.extraIncome;
+  if(rows.length===0){
+    document.getElementById('extra-body').innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No extra income yet. Click "+ Add" to start logging.</td></tr>`;
+    document.getElementById('extra-foot').innerHTML = '';
+    return;
+  }
+
+  let totalAmt=0,totalEF=0,totalInv=0,totalFree=0;
+
+  document.getElementById('extra-body').innerHTML = rows.map((r,i)=>{
+    const amt = parseFloat(r.amount)||0;
+    const ef=amt*0.5,inv=amt*0.3,free=amt*0.2;
+    totalAmt+=amt;totalEF+=ef;totalInv+=inv;totalFree+=free;
+    return `<tr>
+      <td><input type="date" value="${r.date||''}" onchange="updateExtra(${i},'date',this.value)"></td>
+      <td>
+        <select onchange="updateExtra(${i},'source',this.value)">
+          ${INCOME_TYPES.map(t=>`<option ${t===r.source?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="number" value="${amt||''}" style="text-align:right;width:100px" onchange="updateExtra(${i},'amount',this.value)"></td>
+      <td class="td-right" style="color:#0f7b6c;background:#edf9f7">${fmt(ef)}</td>
+      <td class="td-right" style="color:#0969a2;background:#e8f4fd">${fmt(inv)}</td>
+      <td class="td-right" style="color:#946800;background:#fbf3db">${fmt(free)}</td>
+      <td>
+        <select onchange="updateExtra(${i},'month',this.value)">
+          ${MONTHS.map(m=>`<option ${m===r.month?'selected':''}>${m}</option>`).join('')}
+        </select>
+      </td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteExtra(${i})" style="padding:3px 8px">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('extra-foot').innerHTML = `<tr class="row-total">
+    <td colspan="2">Total</td>
+    <td class="td-right">${fmt(totalAmt)}</td>
+    <td class="td-right">${fmt(totalEF)}</td>
+    <td class="td-right">${fmt(totalInv)}</td>
+    <td class="td-right">${fmt(totalFree)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+}
+
+// ═══════════════════════════════════ DEBT ════════════════════════════════
+function setStrategy(s){
+  state.debtStrategy=s;
+  save();
+  ['avalanche','snowball','hybrid'].forEach(k=>{
+    document.getElementById('strat-'+k).className='strategy-card'+(k===s?' selected':'');
+  });
+}
+
+function addDebt(){
+  state.debts.push({name:'',type:'Credit Card',balance:0,rate:0,min:0,extra:0,priority:'1 - High'});
+  save(); renderDebt();
+}
+
+function updateDebt(idx,field,val){
+  const d = state.debts[idx];
+  if(['balance','rate','min','extra'].includes(field)) d[field]=parseFloat(val)||0;
+  else d[field]=val;
+  save(); renderDebt();
+}
+
+function deleteDebt(idx){
+  state.debts.splice(idx,1);
+  save(); renderDebt();
+}
+
+function renderDebt(){
+  ['avalanche','snowball','hybrid'].forEach(k=>{
+    document.getElementById('strat-'+k).className='strategy-card'+(k===state.debtStrategy?' selected':'');
+  });
+
+  const debts = state.debts;
+  let totalBal=0,totalMin=0,totalRateW=0;
+
+  if(debts.length===0){
+    document.getElementById('debt-body').innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px">No debts added. Click "+ Add Debt" if you have any.</td></tr>`;
+  } else {
+    document.getElementById('debt-body').innerHTML = debts.map((d,i)=>{
+      const totalMo = (d.min||0)+(d.extra||0);
+      const estMo = totalMo>0&&d.balance>0?Math.ceil(d.balance/totalMo):'—';
+      totalBal+=d.balance||0; totalMin+=d.min||0;
+      if(d.balance) totalRateW+=(d.rate||0)*(d.balance||0);
+      return `<tr>
+        <td><input type="text" value="${d.name||''}" placeholder="e.g. BDO Credit Card" onchange="updateDebt(${i},'name',this.value)"></td>
+        <td>
+          <select onchange="updateDebt(${i},'type',this.value)">
+            ${DEBT_TYPES.map(t=>`<option ${t===d.type?'selected':''}>${t}</option>`).join('')}
+          </select>
+        </td>
+        <td><input type="number" value="${d.balance||''}" style="text-align:right;width:90px" onchange="updateDebt(${i},'balance',this.value)"></td>
+        <td><input type="number" value="${d.rate||''}" placeholder="0" style="text-align:right;width:60px" onchange="updateDebt(${i},'rate',this.value)"> %</td>
+        <td><input type="number" value="${d.min||''}" style="text-align:right;width:80px" onchange="updateDebt(${i},'min',this.value)"></td>
+        <td><input type="number" value="${d.extra||''}" style="text-align:right;width:80px" onchange="updateDebt(${i},'extra',this.value)"></td>
+        <td class="td-right" style="font-weight:500;color:#d44c47">${totalMo?fmt(totalMo):'—'}</td>
+        <td class="td-center">${estMo==='—'?'—':estMo+' mos'}</td>
+        <td>
+          <select onchange="updateDebt(${i},'priority',this.value)">
+            ${['1 - High','2 - Medium','3 - Low'].map(p=>`<option ${p===d.priority?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteDebt(${i})" style="padding:3px 8px">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const avgRate = totalBal>0?(totalRateW/totalBal).toFixed(1):0;
+  document.getElementById('debt-total').textContent = fmt(totalBal);
+  document.getElementById('debt-min').textContent = fmt(totalMin);
+  document.getElementById('debt-rate').textContent = avgRate+'%';
+
+  // Update debt headers
+  debts.slice(0,5).forEach((d,i)=>{
+    const el = document.getElementById('dpl-h'+(i+1));
+    if(el) el.textContent = d.name||'Debt '+(i+1);
+  });
+
+  renderDebtPaymentLog();
+}
+
+function renderDebtPaymentLog(){
+  const debts = state.debts;
+  const rows = MONTHS.map((mo,mi)=>{
+    const md = getMonth(mi);
+    if(!md.debtPayments) md.debtPayments = {};
+    let rowTotal = 0;
+    const cells = [0,1,2,3,4].map(di=>{
+      const val = parseFloat(md.debtPayments['d'+di])||0;
+      rowTotal += val;
+      const dName = debts[di]?debts[di].name||'Debt '+(di+1):'—';
+      return `<td><input type="number" value="${val||''}" placeholder="0" style="width:80px;text-align:right"
+        onchange="setDebtPayment(${mi},${di},this.value)" ${!debts[di]?'disabled style="width:80px;background:#fafaf9"':''}></td>`;
+    }).join('');
+    return `<tr>
+      <td>${mo}</td>
+      ${cells}
+      <td class="td-right" style="font-weight:500;color:#d44c47">${rowTotal?fmt(rowTotal):'—'}</td>
+      <td><input type="number" value="${md.debtBalance||''}" placeholder="Remaining..."
+        style="width:110px;text-align:right" onchange="setDebtBalance(${mi},this.value)"></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('dpl-body').innerHTML = rows;
+}
+
+function setDebtPayment(mi, di, val){
+  const md = getMonth(mi);
+  if(!md.debtPayments) md.debtPayments={};
+  md.debtPayments['d'+di] = parseFloat(val)||0;
+  save(); renderDebtPaymentLog();
+}
+function setDebtBalance(mi,val){
+  getMonth(mi).debtBalance = parseFloat(val)||0;
+  save();
+}
+
+// ═══════════════════════════════════ NAVIGATION ═══════════════════════════
+function showTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  renderSection(name);
+}
+
+function renderSection(name){
+  if(name==='setup') renderSetup();
+  else if(name==='monthly') renderMonthly();
+  else if(name==='efund') renderEFund();
+  else if(name==='invest') renderInvest();
+  else if(name==='extra') renderExtra();
+  else if(name==='debt') renderDebt();
+}
+
+function renderAll(){
+  renderSetup();
+  const active = document.querySelector('.section.active');
+  if(active){
+    const name = active.id.replace('tab-','');
+    if(name!=='setup') renderSection(name);
+  }
+}
+
+// ═══════════════════════════════════ INIT ════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  load();
+  loadSetup();
+
+  // Set current month
+  const now = new Date();
+  document.getElementById('month-sel').value = now.getMonth();
+
+  renderSetup();
+  calcWindfall();
+});
+</script>
+</body>
+</html>
